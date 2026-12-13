@@ -1,17 +1,20 @@
 # One-click launch: cleanup -> SmoovPlay (waits for frame tap) -> chiaki -> wake PS5 & connect.
 # Tested on Windows 11 + RTX 5090. Run:  powershell -ExecutionPolicy Bypass -File one-click-launch.ps1
-$ErrorActionPreference = 'SilentlyContinue'
+$ErrorActionPreference = 'Stop'
+
 $ws = Split-Path -Parent $MyInvocation.MyCommand.Path
 $smoov = "$env:LOCALAPPDATA\Programs\SmoovPlay"
 
 Write-Output '[1/6] kill leftover processes...'
-Get-Process chiaki | Stop-Process -Force
-Get-Process python | Where-Object { $_.Path -like '*SmoovPlay*' } | Stop-Process -Force
+# Cleanup: a missing process is expected and harmless — suppress only here.
+Get-Process chiaki -ErrorAction SilentlyContinue | Stop-Process -Force
+Get-Process python -ErrorAction SilentlyContinue |
+  Where-Object { $_.Path -like '*SmoovPlay*' } | Stop-Process -Force
 Start-Sleep -Seconds 3
 
 # auto_connect must stay off: the stream has to start AFTER SmoovPlay is waiting,
 # otherwise the frame tap misses the stream start ("no picture").
-reg delete "HKCU\Software\Chiaki\Chiaki\registered_hosts\1" /v auto_connect /f | Out-Null
+reg delete "HKCU\Software\Chiaki\Chiaki\registered_hosts\1" /v auto_connect /f 2>$null | Out-Null
 Write-Output '[2/6] auto_connect disabled (script clicks to connect instead)'
 
 Write-Output '[3/6] start chiaki (OpenGL + frametap)...'
@@ -26,7 +29,7 @@ Write-Output '[5/6] waiting for SmoovPlay ready...'
 $ready = $false
 for ($i = 0; $i -lt 30; $i++) {
   Start-Sleep -Seconds 5
-  $sw = Get-Process python | Where-Object { $_.Path -like '*SmoovPlay*' }
+  $sw = Get-Process python -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '*SmoovPlay*' }
   if ($sw) { $ready = $true; Start-Sleep -Seconds 12; break }
 }
 if (-not $ready) { Write-Output '!! SmoovPlay not ready, connecting anyway'; }

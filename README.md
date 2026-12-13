@@ -114,8 +114,8 @@ SmoovPlay keeps a rolling buffer (`replay: 30` seconds in settings) with hardwar
 | `one-click-launch.ps1` | Full pipeline: cleanup → SmoovPlay → chiaki → wake & connect (DPI-aware) |
 | `start-120fps.cmd` | Just the SmoovPlay interpolation stage (called by the ps1, usable standalone) |
 | `smoovplay-settings.json` | Tuned config: RIFE 4.22 lite, TRT engine, CUDA Graphs, FSR sharpen 0.25, 120 Hz, replay 30 s |
-| `CAPTURE-ROUTE-4K.md` | **The 4K path**: capture card + SmoovPlay, hardware pitfalls, verified numbers |
-| `start-smoovplay-capture-4k.cmd` / `smoovplay-capture-settings.json` | Capture-route launcher + 4K config (UGREEN UG701 tested) |
+| `start-capture.cmd` | Capture-card route launcher (see "Capture card route" above) |
+| `smoovplay-capture-settings.json` | Capture-card route tuned config (UGREEN UG701 tested) |
 | `make-icon.py` | Generates the GTA6-style shortcut icon (optional) |
 
 ## Tuning for weaker GPUs
